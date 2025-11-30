@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayarlar - Restoran İşletim Sistemi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.19/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="/css/custom.css">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-100 to-blue-50">
+    <div class="drawer lg:drawer-open">
+        <input id="my-drawer" type="checkbox" class="drawer-toggle" />
+        <div class="drawer-content">
+            <!-- Navbar -->
+            <div class="navbar bg-base-100 shadow-lg">
+                <div class="flex-none lg:hidden">
+                    <label for="my-drawer" class="btn btn-square btn-ghost">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </label>
+                </div>
+                <div class="flex-1">
+                    <h1 class="text-xl font-bold ml-4">⚙️ Ayarlar</h1>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="p-6">
+                <!-- Sekmeler -->
+                <div role="tablist" class="tabs tabs-boxed mb-6">
+                    <a role="tab" class="tab tab-active" onclick="showTab('waiters')">Garsonlar</a>
+                    <a role="tab" class="tab" onclick="showTab('products')">Ürünler</a>
+                    <a role="tab" class="tab" onclick="showTab('categories')">Kategoriler</a>
+                    <a role="tab" class="tab" onclick="showTab('tables')">Masalar</a>
+                </div>
+
+                <!-- Garsonlar Sekmesi -->
+                <div id="waitersTab" class="glass-card">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">👥 Garson Yönetimi</h2>
+                    <div class="mb-4">
+                        <button onclick="document.getElementById('newWaiterModal').showModal()" class="btn btn-primary">+ Yeni Garson</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="table table-zebra w-full">
+                            <thead>
+                                <tr>
+                                    <th>Ad Soyad</th>
+                                    <th>PIN</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="waitersList">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Ürünler Sekmesi -->
+                <div id="productsTab" class="glass-card hidden">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">🍽️ Ürün Yönetimi</h2>
+                    <div class="mb-4">
+                        <button onclick="document.getElementById('newProductModal').showModal()" class="btn btn-primary">+ Yeni Ürün</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="table table-zebra w-full">
+                            <thead>
+                                <tr>
+                                    <th>Ürün Adı</th>
+                                    <th>Kategori</th>
+                                    <th>Fiyat</th>
+                                    <th>Stok</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsList">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Kategoriler Sekmesi -->
+                <div id="categoriesTab" class="glass-card hidden">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">📚 Kategori Yönetimi</h2>
+                    <div class="mb-4">
+                        <button onclick="document.getElementById('newCategoryModal').showModal()" class="btn btn-primary">+ Yeni Kategori</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="table table-zebra w-full">
+                            <thead>
+                                <tr>
+                                    <th>Kategori Adı</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categoriesList">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Masalar Sekmesi -->
+                <div id="tablesTab" class="glass-card hidden">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">🪑 Masa Yönetimi</h2>
+                    <div class="mb-4">
+                        <button onclick="document.getElementById('newTableModal').showModal()" class="btn btn-primary">+ Yeni Masa</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="table table-zebra w-full">
+                            <thead>
+                                <tr>
+                                    <th>Masa No</th>
+                                    <th>Kapasite</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablesList">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="drawer-side">
+            <label for="my-drawer" class="drawer-overlay"></label>
+            <ul class="menu p-4 w-80 min-h-full bg-base-100 text-base-content">
+                <li class="mb-4">
+                    <h2 class="text-2xl font-bold text-primary">🍽️ Restoran</h2>
+                </li>
+                <li><a href="/admin.html">📊 Dashboard</a></li>
+                <li><a href="/tables.html">🪑 Masalar</a></li>
+                <li><a href="/orders.html">📋 Siparişler</a></li>
+                <li><a href="/reports.html">📈 Raporlar</a></li>
+                <li><a href="/settings.html" class="active">⚙️ Ayarlar</a></li>
+                <li><a onclick="logout()">🚪 Çıkış</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <dialog id="newWaiterModal" class="modal">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg">Yeni Garson Ekle</h3>
+            <div class="form-control mt-4">
+                <label class="label"><span class="label-text">Ad Soyad</span></label>
+                <input type="text" id="waiterName" class="input input-bordered" placeholder="örn: Ahmet Yılmaz">
+            </div>
+            <div class="modal-action">
+                <button onclick="addWaiter()" class="btn btn-primary">Ekle</button>
+                <button onclick="document.getElementById('newWaiterModal').close()" class="btn">Kapat</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="newProductModal" class="modal">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg">Yeni Ürün Ekle</h3>
+            <div class="form-control mt-4">
+                <label class="label"><span class="label-text">Ürün Adı</span></label>
+                <input type="text" id="productName" class="input input-bordered">
+            </div>
+            <div class="form-control mt-2">
+                <label class="label"><span class="label-text">Kategori</span></label>
+                <select id="productCategory" class="select select-bordered"></select>
+            </div>
+            <div class="form-control mt-2">
+                <label class="label"><span class="label-text">Fiyat</span></label>
+                <input type="number" id="productPrice" class="input input-bordered" step="0.01">
+            </div>
+            <div class="form-control mt-2">
+                <label class="label"><span class="label-text">Stok Miktarı</span></label>
+                <input type="number" id="productStock" class="input input-bordered" value="0">
+            </div>
+            <div class="modal-action">
+                <button onclick="addProduct()" class="btn btn-primary">Ekle</button>
+                <button onclick="document.getElementById('newProductModal').close()" class="btn">Kapat</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="newCategoryModal" class="modal">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg">Yeni Kategori Ekle</h3>
+            <div class="form-control mt-4">
+                <label class="label"><span class="label-text">Kategori Adı</span></label>
+                <input type="text" id="categoryName" class="input input-bordered">
+            </div>
+            <div class="modal-action">
+                <button onclick="addCategory()" class="btn btn-primary">Ekle</button>
+                <button onclick="document.getElementById('newCategoryModal').close()" class="btn">Kapat</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="newTableModal" class="modal">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg">Yeni Masa Ekle</h3>
+            <div class="form-control mt-4">
+                <label class="label"><span class="label-text">Masa Numarası</span></label>
+                <input type="number" id="tableNumber" class="input input-bordered">
+            </div>
+            <div class="form-control mt-2">
+                <label class="label"><span class="label-text">Kapasite</span></label>
+                <input type="number" id="tableCapacity" class="input input-bordered" value="4">
+            </div>
+            <div class="modal-action">
+                <button onclick="addTable()" class="btn btn-primary">Ekle</button>
+                <button onclick="document.getElementById('newTableModal').close()" class="btn">Kapat</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="pinModal" class="modal">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg">Garson PIN Kodu</h3>
+            <p class="py-4 text-center text-3xl font-mono" id="generatedPin"></p>
+            <p class="text-sm text-center text-gray-600">Bu PIN kodunu garsona verin</p>
+            <div class="modal-action">
+                <button onclick="document.getElementById('pinModal').close()" class="btn">Kapat</button>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/settings.js"></script>
+</body>
+</html>

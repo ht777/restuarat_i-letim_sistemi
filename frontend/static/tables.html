@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masalar - Restoran İşletim Sistemi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.19/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="/css/custom.css">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-100 to-blue-50">
+    <div class="drawer lg:drawer-open">
+        <input id="my-drawer" type="checkbox" class="drawer-toggle" />
+        <div class="drawer-content">
+            <!-- Navbar -->
+            <div class="navbar bg-base-100 shadow-lg">
+                <div class="flex-none lg:hidden">
+                    <label for="my-drawer" class="btn btn-square btn-ghost">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </label>
+                </div>
+                <div class="flex-1">
+                    <h1 class="text-xl font-bold ml-4">🪑 Masalar</h1>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="p-6">
+                <div id="tablesGrid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    <!-- Masalar buraya yüklenecek -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="drawer-side">
+            <label for="my-drawer" class="drawer-overlay"></label>
+            <ul class="menu p-4 w-80 min-h-full bg-base-100 text-base-content" id="sidebarMenu">
+                <li class="mb-4">
+                    <h2 class="text-2xl font-bold text-primary">🍽️ Restoran</h2>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Masa Detay Modal -->
+    <dialog id="tableModal" class="modal">
+        <div class="modal-box w-11/12 max-w-2xl">
+            <h3 class="font-bold text-2xl mb-4" id="modalTitle">Masa Detayı</h3>
+            
+            <div class="mb-4">
+                <h4 class="font-semibold text-lg mb-2">📋 Sipariş Listesi</h4>
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full">
+                        <thead>
+                            <tr>
+                                <th>Ürün</th>
+                                <th>Adet</th>
+                                <th>Fiyat</th>
+                                <th>Toplam</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersList">
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="3" class="text-right">TOPLAM:</th>
+                                <th id="totalAmount">0 ₺</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-action flex flex-wrap gap-2">
+                <button class="btn btn-success flex-1" onclick="closeTable('CASH')">💵 Nakit</button>
+                <button class="btn btn-info flex-1" onclick="closeTable('CREDIT_CARD')">💳 Kredi Kartı</button>
+                <button class="btn btn-outline" onclick="document.getElementById('tableModal').close()">İptal</button>
+            </div>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+            <button>close</button>
+        </form>
+    </dialog>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/tables.js"></script>
+</body>
+</html>

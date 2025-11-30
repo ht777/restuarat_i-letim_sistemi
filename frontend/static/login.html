@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş - Restoran İşletim Sistemi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.19/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="/css/custom.css">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-100 to-blue-50 flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">🍽️ Restoran İşletim Sistemi</h1>
+            <p class="text-gray-600">Hoş Geldiniz</p>
+        </div>
+
+        <!-- Sekmeler -->
+        <div role="tablist" class="tabs tabs-boxed mb-6">
+            <a role="tab" class="tab tab-active" id="adminTab">👨‍💼 Admin Girişi</a>
+            <a role="tab" class="tab" id="waiterTab">👔 Garson Girişi</a>
+        </div>
+
+        <!-- Admin Giriş Formu -->
+        <div id="adminForm" class="space-y-4">
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text">Kullanıcı Adı</span>
+                </label>
+                <input type="text" id="adminUsername" placeholder="admin" class="input input-bordered w-full">
+            </div>
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text">Şifre</span>
+                </label>
+                <input type="password" id="adminPassword" placeholder="••••••••" class="input input-bordered w-full">
+            </div>
+            <button onclick="loginAdmin()" class="btn btn-primary w-full">Giriş Yap</button>
+        </div>
+
+        <!-- Garson Giriş Formu -->
+        <div id="waiterForm" class="hidden space-y-4">
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text text-center w-full">4 Haneli PIN Kodu</span>
+                </label>
+                <input type="text" id="pinDisplay" readonly maxlength="4" class="input input-bordered w-full text-center text-3xl font-mono tracking-widest" placeholder="••••">
+            </div>
+            
+            <!-- PIN Pad -->
+            <div class="grid grid-cols-3 gap-3">
+                <button onclick="addPin('1')" class="btn btn-lg btn-outline">1</button>
+                <button onclick="addPin('2')" class="btn btn-lg btn-outline">2</button>
+                <button onclick="addPin('3')" class="btn btn-lg btn-outline">3</button>
+                <button onclick="addPin('4')" class="btn btn-lg btn-outline">4</button>
+                <button onclick="addPin('5')" class="btn btn-lg btn-outline">5</button>
+                <button onclick="addPin('6')" class="btn btn-lg btn-outline">6</button>
+                <button onclick="addPin('7')" class="btn btn-lg btn-outline">7</button>
+                <button onclick="addPin('8')" class="btn btn-lg btn-outline">8</button>
+                <button onclick="addPin('9')" class="btn btn-lg btn-outline">9</button>
+                <button onclick="clearPin()" class="btn btn-lg btn-error btn-outline">❌</button>
+                <button onclick="addPin('0')" class="btn btn-lg btn-outline">0</button>
+                <button onclick="loginWaiter()" class="btn btn-lg btn-success">✓</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let pin = '';
+
+        // Sekme değiştirme
+        document.getElementById('adminTab').addEventListener('click', () => {
+            document.getElementById('adminTab').classList.add('tab-active');
+            document.getElementById('waiterTab').classList.remove('tab-active');
+            document.getElementById('adminForm').classList.remove('hidden');
+            document.getElementById('waiterForm').classList.add('hidden');
+        });
+
+        document.getElementById('waiterTab').addEventListener('click', () => {
+            document.getElementById('waiterTab').classList.add('tab-active');
+            document.getElementById('adminTab').classList.remove('tab-active');
+            document.getElementById('waiterForm').classList.remove('hidden');
+            document.getElementById('adminForm').classList.add('hidden');
+            clearPin();
+        });
+
+        // PIN işlemleri
+        function addPin(digit) {
+            if (pin.length < 4) {
+                pin += digit;
+                updatePinDisplay();
+            }
+        }
+
+        function clearPin() {
+            pin = '';
+            updatePinDisplay();
+        }
+
+        function updatePinDisplay() {
+            document.getElementById('pinDisplay').value = pin.split('').map(() => '•').join('');
+        }
+
+        // Admin girişi
+        async function loginAdmin() {
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+
+            if (!username || !password) {
+                alert('Lütfen kullanıcı adı ve şifre girin');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    alert(error.detail || 'Giriş başarısız');
+                    return;
+                }
+
+                const data = await response.json();
+                localStorage.setItem('token', data.access_token);
+                localStorage.setItem('role', data.role);
+                
+                window.location.href = '/admin.html';
+            } catch (error) {
+                alert('Bir hata oluştu: ' + error.message);
+            }
+        }
+
+        // Garson girişi
+        async function loginWaiter() {
+            if (pin.length !== 4) {
+                alert('Lütfen 4 haneli PIN kodunu girin');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ pin_code: pin })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    alert(error.detail || 'Geçersiz PIN kodu');
+                    clearPin();
+                    return;
+                }
+
+                const data = await response.json();
+                localStorage.setItem('token', data.access_token);
+                localStorage.setItem('role', data.role);
+                
+                window.location.href = '/tables.html';
+            } catch (error) {
+                alert('Bir hata oluştu: ' + error.message);
+            }
+        }
+
+        // Enter tuşu ile giriş
+        document.getElementById('adminPassword').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                loginAdmin();
+            }
+        });
+    </script>
+</body>
+</html>

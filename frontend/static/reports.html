@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raporlar - Restoran İşletim Sistemi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.19/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="/css/custom.css">
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-100 to-blue-50">
+    <div class="drawer lg:drawer-open">
+        <input id="my-drawer" type="checkbox" class="drawer-toggle" />
+        <div class="drawer-content">
+            <!-- Navbar -->
+            <div class="navbar bg-base-100 shadow-lg">
+                <div class="flex-none lg:hidden">
+                    <label for="my-drawer" class="btn btn-square btn-ghost">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </label>
+                </div>
+                <div class="flex-1">
+                    <h1 class="text-xl font-bold ml-4">📈 Raporlar</h1>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="p-6">
+                <!-- Dönem Seçici -->
+                <div class="glass-card mb-6">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setPeriod('today')" class="btn btn-primary">Bugün</button>
+                        <button onclick="setPeriod('week')" class="btn btn-outline">Bu Hafta</button>
+                        <button onclick="setPeriod('month')" class="btn btn-outline">Bu Ay</button>
+                    </div>
+                </div>
+
+                <!-- KPI Kartları -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="glass-card">
+                        <h3 class="text-sm font-semibold text-gray-600 mb-2">💰 Toplam Ciro</h3>
+                        <p class="text-3xl font-bold text-primary" id="totalRevenue">0 ₺</p>
+                    </div>
+                    <div class="glass-card">
+                        <h3 class="text-sm font-semibold text-gray-600 mb-2">📋 Toplam Sipariş</h3>
+                        <p class="text-3xl font-bold text-success" id="totalOrders">0</p>
+                    </div>
+                    <div class="glass-card">
+                        <h3 class="text-sm font-semibold text-gray-600 mb-2">💵 Nakit Ödeme</h3>
+                        <p class="text-3xl font-bold text-warning" id="cashPayment">0 ₺</p>
+                    </div>
+                    <div class="glass-card">
+                        <h3 class="text-sm font-semibold text-gray-600 mb-2">💳 Kredi Kartı</h3>
+                        <p class="text-3xl font-bold text-info" id="cardPayment">0 ₺</p>
+                    </div>
+                </div>
+
+                <!-- AI Analizi -->
+                <div class="glass-card mb-6 bg-gradient-to-br from-purple-100 to-pink-100 border-2 border-purple-300">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">🤖 Yapay Zeka Analizi</h2>
+                    <button onclick="getAIAnalysis()" class="btn btn-secondary mb-4">✨ Analiz Yap</button>
+                    <div id="aiAnalysis" class="whitespace-pre-wrap text-gray-700 leading-relaxed">
+                        Analiz butonuna tıklayarak yapay zeka destekli öneriler alabilirsiniz.
+                    </div>
+                </div>
+
+                <!-- Grafikler -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <div class="glass-card">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">📈 Satış Trendi</h3>
+                        <div id="salesChart"></div>
+                    </div>
+                    <div class="glass-card">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">🥧 Ödeme Dağılımı</h3>
+                        <div id="paymentChart"></div>
+                    </div>
+                </div>
+
+                <!-- Tablolar -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="glass-card">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">👥 Garson Performansı</h3>
+                        <div class="overflow-x-auto">
+                            <table class="table table-zebra w-full">
+                                <thead>
+                                    <tr>
+                                        <th>Garson</th>
+                                        <th>Sipariş</th>
+                                        <th>Ciro</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="waiterStats">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="glass-card">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">🍽️ En Çok Satan Ürünler</h3>
+                        <div class="overflow-x-auto">
+                            <table class="table table-zebra w-full">
+                                <thead>
+                                    <tr>
+                                        <th>Ürün</th>
+                                        <th>Adet</th>
+                                        <th>Ciro</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productStats">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="drawer-side">
+            <label for="my-drawer" class="drawer-overlay"></label>
+            <ul class="menu p-4 w-80 min-h-full bg-base-100 text-base-content">
+                <li class="mb-4">
+                    <h2 class="text-2xl font-bold text-primary">🍽️ Restoran</h2>
+                </li>
+                <li><a href="/admin.html">📊 Dashboard</a></li>
+                <li><a href="/tables.html">🪑 Masalar</a></li>
+                <li><a href="/orders.html">📋 Siparişler</a></li>
+                <li><a href="/reports.html" class="active">📈 Raporlar</a></li>
+                <li><a href="/settings.html">⚙️ Ayarlar</a></li>
+                <li><a onclick="logout()">🚪 Çıkış</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/reports.js"></script>
+</body>
+</html>

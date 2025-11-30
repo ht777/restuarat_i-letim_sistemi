@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Restoran İşletim Sistemi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.19/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="/css/custom.css">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-100 to-blue-50">
+    <div class="drawer lg:drawer-open">
+        <input id="my-drawer" type="checkbox" class="drawer-toggle" />
+        <div class="drawer-content">
+            <!-- Navbar -->
+            <div class="navbar bg-base-100 shadow-lg">
+                <div class="flex-none lg:hidden">
+                    <label for="my-drawer" class="btn btn-square btn-ghost">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </label>
+                </div>
+                <div class="flex-1">
+                    <h1 class="text-xl font-bold ml-4">📊 Admin Dashboard</h1>
+                </div>
+                <div class="flex-none">
+                    <div class="dropdown dropdown-end">
+                        <label tabindex="0" class="btn btn-ghost btn-circle avatar">
+                            <div class="w-10 rounded-full bg-primary text-white flex items-center justify-center">
+                                👨‍💼
+                            </div>
+                        </label>
+                        <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52">
+                            <li><a onclick="logout()">Çıkış Yap</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="p-6">
+                <!-- KPI Kartları -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="glass-card">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-2">💰 Bugünkü Ciro</h3>
+                        <p class="text-3xl font-bold text-primary" id="todayRevenue">0 ₺</p>
+                    </div>
+                    <div class="glass-card">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-2">🪑 Açık Masa Sayısı</h3>
+                        <p class="text-3xl font-bold text-warning" id="openTables">0</p>
+                    </div>
+                    <div class="glass-card">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-2">📋 Toplam Sipariş</h3>
+                        <p class="text-3xl font-bold text-success" id="totalOrders">0</p>
+                    </div>
+                </div>
+
+                <!-- Açık Masalar -->
+                <div class="glass-card">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">🍽️ Açık Masalar</h2>
+                    <div id="openTablesGrid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                        <!-- Masalar buraya yüklenecek -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="drawer-side">
+            <label for="my-drawer" class="drawer-overlay"></label>
+            <ul class="menu p-4 w-80 min-h-full bg-base-100 text-base-content">
+                <li class="mb-4">
+                    <h2 class="text-2xl font-bold text-primary">🍽️ Restoran</h2>
+                </li>
+                <li><a href="/admin.html" class="active">📊 Dashboard</a></li>
+                <li><a href="/tables.html">🪑 Masalar</a></li>
+                <li><a href="/orders.html">📋 Siparişler</a></li>
+                <li><a href="/reports.html">📈 Raporlar</a></li>
+                <li><a href="/settings.html">⚙️ Ayarlar</a></li>
+                <li><a onclick="logout()">🚪 Çıkış</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script>
+        checkAuth();
+        loadDashboardData();
+
+        async function loadDashboardData() {
+            const token = localStorage.getItem('token');
+            
+            try {
+                // Bugünkü rapor verilerini al
+                const today = new Date().toISOString().split('T')[0];
+                const reportResponse = await fetch(`/api/reports/summary?start_date=${today}&end_date=${today}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (reportResponse.ok) {
+                    const reportData = await reportResponse.json();
+                    document.getElementById('todayRevenue').textContent = `${reportData.total_revenue.toFixed(2)} ₺`;
+                    document.getElementById('totalOrders').textContent = reportData.total_orders;
+                }
+
+                // Masaları al
+                const tablesResponse = await fetch('/api/tables/', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (tablesResponse.ok) {
+                    const tables = await tablesResponse.json();
+                    const openTables = tables.filter(t => t.current_waiter_id !== null);
+                    document.getElementById('openTables').textContent = openTables.length;
+                    
+                    // Açık masaları göster
+                    const grid = document.getElementById('openTablesGrid');
+                    grid.innerHTML = '';
+                    
+                    if (openTables.length === 0) {
+                        grid.innerHTML = '<p class="col-span-full text-center text-gray-500">Şu anda açık masa yok</p>';
+                    } else {
+                        openTables.forEach(table => {
+                            const card = document.createElement('div');
+                            card.className = 'glass-card text-center cursor-pointer hover:shadow-xl transition-shadow';
+                            card.innerHTML = `
+                                <div class="text-4xl mb-2">🍽️</div>
+                                <div class="font-bold text-lg">Masa ${table.number}</div>
+                            `;
+                            card.onclick = () => window.location.href = '/tables.html';
+                            grid.appendChild(card);
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Veri yükleme hatası:', error);
+            }
+        }
+    </script>
+</body>
+</html>
